@@ -34,8 +34,8 @@ run() {
   run "RAM" free -h
   run "Disques" lsblk -o NAME,SIZE,FSTYPE,UUID,MOUNTPOINTS
   run "Espace" df -hT
-  run "Systemes de fichiers et montages" findmnt -rn -o TARGET,SOURCE,FSTYPE,OPTIONS
-  run "Fstab - lignes actives" awk '!/^[[:space:]]*(#|$)/ {print}' /etc/fstab
+  run "Systemes de fichiers et montages" findmnt -rn -o TARGET,FSTYPE
+  run "Fstab - points de montage et types uniquement" awk '!/^[[:space:]]*(#|$)/ {print $2, $3}' /etc/fstab
   run "Services actifs" systemctl --no-pager --plain --type=service --state=running
   run "Services installes" systemctl --no-pager --plain list-unit-files --type=service
   run "Timers" systemctl --no-pager --plain list-timers --all
