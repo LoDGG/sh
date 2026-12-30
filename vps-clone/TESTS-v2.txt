@@ -1,0 +1,24 @@
+test_accept_separate_boot (test_vpsclone.Tests.test_accept_separate_boot) ... ok
+test_boot_excluded_from_root_pass (test_vpsclone.Tests.test_boot_excluded_from_root_pass) ... ok
+test_decline_poweroff_no_confirmation (test_vpsclone.Tests.test_decline_poweroff_no_confirmation) ... ok
+test_decline_poweroff_wrong_id (test_vpsclone.Tests.test_decline_poweroff_wrong_id) ... ok
+test_filters_protect_critical (test_vpsclone.Tests.test_filters_protect_critical) ... ok
+test_fstab_merge_preserves_uuid (test_vpsclone.Tests.test_fstab_merge_preserves_uuid) ... ok
+test_hosts_merge (test_vpsclone.Tests.test_hosts_merge) ... ok
+test_json_private_no_overwrite (test_vpsclone.Tests.test_json_private_no_overwrite) ... ok
+test_mount_ack (test_vpsclone.Tests.test_mount_ack) ... ok
+test_mount_guard_active_root_rejected (test_vpsclone.Tests.test_mount_guard_active_root_rejected) ... ok
+test_parse_and_classify (test_vpsclone.Tests.test_parse_and_classify) ... ok
+test_reject_duplicate_roots (test_vpsclone.Tests.test_reject_duplicate_roots) ... ok
+test_reject_separate_data_disk (test_vpsclone.Tests.test_reject_separate_data_disk) ... ok
+test_reject_unsupported_boot_fs (test_vpsclone.Tests.test_reject_unsupported_boot_fs) ... ok
+test_remote_fstab_inactive (test_vpsclone.Tests.test_remote_fstab_inactive) ... ok
+test_requires_ack_for_unsupported_fstab (test_vpsclone.Tests.test_requires_ack_for_unsupported_fstab) ... ok
+test_rsync_safety_and_dry_run (test_vpsclone.Tests.test_rsync_safety_and_dry_run) ... ok
+test_source_boot_readonly_guard (test_vpsclone.Tests.test_source_boot_readonly_guard) ... ok
+test_ssh_alias_reject_injection (test_vpsclone.Tests.test_ssh_alias_reject_injection) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.006s
+
+OK
