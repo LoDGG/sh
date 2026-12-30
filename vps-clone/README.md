@@ -1,24 +1,14 @@
-# Hostinger → SX-Heberg : préparation CLI
+# VPS clone kit v2
 
-Cette branche isolée du dépôt `LoDGG/sh` contient **uniquement un audit de préparation en lecture seule**. Elle ne modifie pas les services, ne redémarre rien et n'installe aucun paquet.
+Kit de clonage hors ligne pour Ubuntu 24.04 amd64 BIOS. [Guide complet](README-v2.md) · [Code](vpsclone-v2.py) · [Tests](TESTS-v2.txt).
 
-## Depuis le VPS Hostinger
+## Préparation de la source active uniquement
 
 ```bash
-curl -fsSLo /tmp/audit-vps.sh https://raw.githubusercontent.com/LoDGG/sh/vps-clone-kit/vps-clone/audit-vps.sh
-sudo bash /tmp/audit-vps.sh
+curl -fsSLo /tmp/vpsclone-install.sh https://raw.githubusercontent.com/LoDGG/sh/b046f120cdeb1fadbb6784261fc4331cfd81c8e4/vps-clone/install-v2.sh
+bash /tmp/vpsclone-install.sh prepare-source
 ```
 
-Le script affiche le chemin du rapport, par exemple `/root/hostinger-audit-20261230T130000Z.txt`.
+L'installateur vérifie le SHA-256 du programme. L'inventaire est privé; aucun service arrêté. Le kit v2 prend en charge /boot séparé. Le script historique audit-vps.sh a été corrigé pour omettre les options de montage sensibles.
 
-Il inventorie l'OS, les partitions, montages et volumes, les services systemd, Docker/Compose, Nginx et les ports. Il ne collecte pas de mots de passe, de variables d'environnement Docker ni de clés privées. Les **noms de domaines, chemins, adresses IP et montages peuvent néanmoins être sensibles** : le rapport est créé avec le mode `0600` et doit rester hors GitHub.
-
-## Ce qui n'est pas encore publié
-
-Le kit **complet** de sauvegarde/clonage à froid (archive fournie séparément dans la conversation ChatGPT) n'est **pas** encore hébergé dans cette branche. Ne pas utiliser cet audit comme s'il réalisait la migration.
-
-L'archive complète contient `vpsclone.py`, `LISEZ-MOI.md` et les tests. Avant toute migration, vérifier l'accès rescue chez les deux hébergeurs et effectuer une sauvegarde indépendante des données importantes.
-
-## Avertissement
-
-Le script d'audit est une aide à la préparation : aucune exécution sur le VPS réel n'a encore été effectuée. Le déposer sur GitHub n'en fait pas un outil validé en production.
+**Ne pas démarrer la migration avant vérification des deux rescues et sauvegarde indépendante.** Le rescue SX-Heberg n'est pas confirmé par sa documentation publique. Le kit n'a pas été testé sur une VM complète ni sur les serveurs réels. Aucun audit, identifiant, secret ni donnée client ne doit être publié ici.
