@@ -105,15 +105,24 @@ if (-not $PerformanceOnly) {
     Add-Project 'ambientsounds' 'fabric' 'mods'
   }
 }
-$loader = @(Get-Json "https://meta.fabricmc.net/v2/versions/loader/$Game") | ForEach-Object { $_ } | Where-Object { $_.loader.stable -eq $true } | Select-Object -First 1
-if (@($loader.loader.version).Count -ne 1 -or [string]$loader.loader.version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+
-if (-not $loader) { throw 'No stable Fabric loader found' }
+# Windows PowerShell 5.1 can emit a JSON array as one pipeline object.
+# Enumerate the objects explicitly and select a single stable loader.
+$loaderVersion = $null
+$rows = Get-Json "https://meta.fabricmc.net/v2/versions/loader/$Game"
+foreach ($row in $rows) {
+  if ($row.loader.stable -eq $true -and $row.loader.version -is [string] -and $row.loader.version -match '^[0-9]+[.][0-9]+[.][0-9]+$') {
+    $loaderVersion = $row.loader.version
+    break
+  }
+}
+if (-not $loaderVersion) { throw 'No single stable Fabric loader found' }
+Write-Host "Fabric Loader: $loaderVersion"
 $flavour = if ($Shaders) { 'Shaders' } elseif ($PerformanceOnly) { 'Performance' } else { 'Leger' }
 $index = @{
-  formatVersion=1; game='minecraft'; versionId="$Game-$flavour-4"
+  formatVersion=1; game='minecraft'; versionId="$Game-$flavour-5"
   name="Minecraft Vanilla Plus - $flavour"; summary='Client Fabric, immersion et performances'
   files=@($Files.Values | Sort-Object path)
-  dependencies=@{minecraft=$Game;'fabric-loader'=$loader.loader.version}
+  dependencies=@{minecraft=$Game;'fabric-loader'=$loaderVersion}
 }
 $dir = Join-Path $env:USERPROFILE 'Downloads'
 if (-not (Test-Path $dir)) { $dir = $env:USERPROFILE }
@@ -121,37 +130,10 @@ $target = Join-Path $dir "Aventure-a-deux-$Game-$flavour.mrpack"
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
 New-Item -ItemType Directory -Path $tmp | Out-Null
 try {
+  if ($index.dependencies['fabric-loader'] -isnot [string]) { throw 'Invalid Fabric loader type' }
   $json = $index | ConvertTo-Json -Depth 20
-  [IO.File]::WriteAllText((Join-Path $tmp 'modrinth.index.json'),$json,(New-Object System.Text.UTF8Encoding($false)))
-  Add-Type -AssemblyName System.IO.Compression
-  Add-Type -AssemblyName System.IO.Compression.FileSystem
-  $packed = Join-Path $tmp 'pack.zip'
-  $zip = [IO.Compression.ZipFile]::Open($packed,[IO.Compression.ZipArchiveMode]::Create)
-  try {
-    [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,(Join-Path $tmp 'modrinth.index.json'),'modrinth.index.json') | Out-Null
-  } finally { $zip.Dispose() }
-  Move-Item -LiteralPath $packed -Destination $target -Force
-  Write-Host "Modpack ready: $target"
-  Write-Host 'Import as a separate Fabric instance in a launcher supporting .mrpack. Do not merge with a bundled Lunar mod set.'
-  Write-Host 'Enable Fresh Animations in Resource Packs when included.'
-  if ($Shaders) { Write-Host 'Shaders are optional; enable them in Video Settings only if FPS remain good.' }
-} finally { Remove-Item -LiteralPath $tmp -Recurse -Force }
-) { throw "Invalid Fabric loader selection" }
-if (-not $loader) { throw 'No stable Fabric loader found' }
-$flavour = if ($Shaders) { 'Shaders' } elseif ($PerformanceOnly) { 'Performance' } else { 'Leger' }
-$index = @{
-  formatVersion=1; game='minecraft'; versionId="$Game-$flavour-3"
-  name="Minecraft Vanilla Plus - $flavour"; summary='Client Fabric, immersion et performances'
-  files=@($Files.Values | Sort-Object path)
-  dependencies=@{minecraft=$Game;'fabric-loader'=$loader.loader.version}
-}
-$dir = Join-Path $env:USERPROFILE 'Downloads'
-if (-not (Test-Path $dir)) { $dir = $env:USERPROFILE }
-$target = Join-Path $dir "Aventure-a-deux-$Game-$flavour.mrpack"
-$tmp = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
-New-Item -ItemType Directory -Path $tmp | Out-Null
-try {
-  $json = $index | ConvertTo-Json -Depth 20
+  $check = $json | ConvertFrom-Json
+  if ($check.dependencies.'fabric-loader' -isnot [string] -or $check.dependencies.'fabric-loader' -ne $loaderVersion) { throw 'Invalid modpack manifest' }
   [IO.File]::WriteAllText((Join-Path $tmp 'modrinth.index.json'),$json,(New-Object System.Text.UTF8Encoding($false)))
   Add-Type -AssemblyName System.IO.Compression
   Add-Type -AssemblyName System.IO.Compression.FileSystem
