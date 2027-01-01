@@ -2,6 +2,18 @@
 
 Guide générique pour **Minecraft Java 26.4.1**, avec un serveur Paper existant et des clients Fabric. Aucune adresse de serveur, aucun compte, aucun secret et aucune seed ne sont nécessaires dans ce guide.
 
+
+## Installation directe SKlauncher (sans import mrpack)
+
+Dans PowerShell :
+
+```powershell
+iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/17f8b39032ed58abe64c854a280f65989d328fa3/minecraft/install-client-direct.ps1 -OutFile "$env:TEMP\mc-direct.ps1" -ErrorAction Stop
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\mc-direct.ps1"
+```
+
+Ajouter `-Shaders` ou `-PerformanceOnly` à la dernière commande selon le profil souhaité. Le script télécharge et vérifie les fichiers dans un dossier de jeu isolé, sans modifier les installations existantes. Créer ensuite manuellement une installation Fabric 26.4.1 dans SKlauncher, sélectionner la version du loader affichée et coller le chemin du dossier de jeu (copié dans le presse-papiers). Le script ne crée pas le profil SKlauncher lui-même. Activer Fresh Animations dans les packs de ressources. En cas de réinstallation, renommer le dossier existant pour préserver les sauvegardes. Le lancement en jeu reste à tester.
+
 ## 1. PC Windows : choisir un profil
 
 Le générateur télécharge les métadonnées des versions sur Modrinth et crée un fichier `.mrpack` dans le dossier Téléchargements. Il ne modifie pas une installation Minecraft existante et n'installe aucun mod sur le serveur.
