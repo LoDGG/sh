@@ -13,7 +13,7 @@ Sodium, EntityCulling, FerriteCore et ImmediatelyFast, plus AmbientSounds et Fre
 Ouvrir PowerShell et copier-coller :
 
 ```powershell
-iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/8133bb9418d5154f521af81709b06c5e3c161885/minecraft/create-client-pack.ps1 -OutFile "$env:TEMP\mc-client.ps1" -ErrorAction Stop
+iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/89dc5d8084656976ff32169859bf62877ed56159/minecraft/create-client-pack.ps1 -OutFile "$env:TEMP\mc-client.ps1" -ErrorAction Stop
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\mc-client.ps1"
 ```
 
@@ -22,7 +22,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\mc-client.ps1"
 Même profil, avec Iris et Complementary Reimagined si leurs dépendances sont compatibles.
 
 ```powershell
-iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/8133bb9418d5154f521af81709b06c5e3c161885/minecraft/create-client-pack.ps1 -OutFile "$env:TEMP\mc-client.ps1" -ErrorAction Stop
+iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/89dc5d8084656976ff32169859bf62877ed56159/minecraft/create-client-pack.ps1 -OutFile "$env:TEMP\mc-client.ps1" -ErrorAction Stop
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\mc-client.ps1" -Shaders
 ```
 
@@ -31,7 +31,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\mc-client.ps1" -S
 Uniquement les optimisations de rendu et de mémoire, sans les ajouts esthétiques ou audio.
 
 ```powershell
-iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/8133bb9418d5154f521af81709b06c5e3c161885/minecraft/create-client-pack.ps1 -OutFile "$env:TEMP\mc-client.ps1" -ErrorAction Stop
+iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/89dc5d8084656976ff32169859bf62877ed56159/minecraft/create-client-pack.ps1 -OutFile "$env:TEMP\mc-client.ps1" -ErrorAction Stop
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\mc-client.ps1" -PerformanceOnly
 ```
 
