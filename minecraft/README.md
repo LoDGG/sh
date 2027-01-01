@@ -1,63 +1,42 @@
 # Minecraft — installation et optimisations
 
-Guide générique pour **Minecraft Java 26.4.1**, avec un serveur Paper existant et des clients Fabric. Aucune adresse de serveur, aucun compte, aucun secret et aucune seed ne sont nécessaires dans ce guide.
+Minecraft Java 26.4.1, serveur Paper et clients Fabric. Aucune adresse de serveur, aucun compte, aucun secret ni seed dans ce guide.
 
+## 1. Installation Windows
 
-## Installation directe SKlauncher (sans import mrpack)
+Fermer Minecraft et le launcher avant de commencer. Ouvrir PowerShell (les droits administrateur ne sont pas nécessaires). **Utiliser uniquement les commandes ci-dessous**, qui pointent vers le correctif validant le manifest Fabric. Les anciens fichiers et scripts téléchargés ne sont plus nécessaires.
 
-Dans PowerShell :
-
-```powershell
-iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/6d1aa7086aa121aded293cd43fae8f25c6fa2321/minecraft/install-client-direct.ps1 -OutFile "$env:TEMP\mc-direct.ps1" -ErrorAction Stop
-powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\mc-direct.ps1"
-```
-
-Ajouter `-Shaders` ou `-PerformanceOnly` à la dernière commande selon le profil souhaité. Le script télécharge et vérifie les fichiers dans un dossier de jeu isolé, sans modifier les installations existantes. Créer ensuite manuellement une installation Fabric 26.4.1 dans SKlauncher, sélectionner la version du loader affichée et coller le chemin du dossier de jeu (copié dans le presse-papiers). Le script ne crée pas le profil SKlauncher lui-même. Activer Fresh Animations dans les packs de ressources. En cas de réinstallation, renommer le dossier existant pour préserver les sauvegardes. Le lancement en jeu reste à tester.
-
-## 1. PC Windows : choisir un profil
-
-Le générateur télécharge les métadonnées des versions sur Modrinth et crée un fichier `.mrpack` dans le dossier Téléchargements. Il ne modifie pas une installation Minecraft existante et n'installe aucun mod sur le serveur.
-
-### Profil léger — recommandé
-
-Sodium, EntityCulling, FerriteCore et ImmediatelyFast, plus AmbientSounds et Fresh Animations (avec leurs dépendances compatibles). Sans shaders.
-
-Ouvrir PowerShell et copier-coller :
+### SKlauncher — léger, sans shaders
 
 ```powershell
-iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/99a7994b035ad292eab7715ec3138d15e0342c10/minecraft/create-client-pack.ps1 -OutFile "$env:TEMP\mc-client.ps1" -ErrorAction Stop
-powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\mc-client.ps1"
+iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/1dce7c2d8673c9f3f6d5ad6289b6f33d1f294ed6/minecraft/install-client-direct.ps1 -OutFile "$env:TEMP\mc-install.ps1" -ErrorAction Stop; powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\mc-install.ps1" -Launcher SK
 ```
 
-### Profil shaders — PC avec carte graphique adaptée
+Le script prépare un dossier indépendant et vérifie les téléchargements (SHA-512). Si les fichiers précédemment installés sont identiques, ils sont réutilisés ; sinon, un dossier distinct est créé sans supprimer l'ancien. Lorsque le fichier de profils standard est présent et reconnu, le script essaie de créer l'installation Fabric automatiquement, avec une sauvegarde locale de ce fichier.
 
-Même profil, avec Iris et Complementary Reimagined si leurs dépendances sont compatibles.
+1. Rouvrir SKlauncher, sélectionner **Minecraft Vanilla Plus - Leger** et lancer le jeu.
+2. Si le profil n'apparaît pas, créer une installation Fabric 26.4.1, choisir **la seule version de Fabric Loader affichée par le script**, puis coller le dossier de jeu (Ctrl+V) et enregistrer. L'installation des mods est déjà faite.
+
+### Lunar Client — shaders
 
 ```powershell
-iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/99a7994b035ad292eab7715ec3138d15e0342c10/minecraft/create-client-pack.ps1 -OutFile "$env:TEMP\mc-client.ps1" -ErrorAction Stop
-powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\mc-client.ps1" -Shaders
+iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/1dce7c2d8673c9f3f6d5ad6289b6f33d1f294ed6/minecraft/install-client-direct.ps1 -OutFile "$env:TEMP\mc-install.ps1" -ErrorAction Stop; powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\mc-install.ps1" -Launcher Lunar -Shaders
 ```
 
-### Profil performance uniquement — PC limité
+Le script génère un fichier `.mrpack` corrigé et ouvre le dossier avec le fichier sélectionné. Dans Lunar : **Versions > Modpacks**, glisser ce fichier dans la fenêtre et installer le modpack comme une instance distincte. Ne pas ajouter les mêmes mods au profil Lunar Fabric préconfiguré, qui peut déjà contenir Sodium ou Iris.
 
-Uniquement les optimisations de rendu et de mémoire, sans les ajouts esthétiques ou audio.
+### Autres options
 
-```powershell
-iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/99a7994b035ad292eab7715ec3138d15e0342c10/minecraft/create-client-pack.ps1 -OutFile "$env:TEMP\mc-client.ps1" -ErrorAction Stop
-powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\mc-client.ps1" -PerformanceOnly
-```
+- `-Launcher Lunar` : profil léger, sans shaders.
+- `-Launcher SK -Shaders` : profil shaders, sur SKlauncher.
+- `-Launcher SK -PerformanceOnly` ou `-Launcher Lunar -PerformanceOnly` : uniquement les mods de performance, pour un PC limité.
+- `-NoProfile` : SKlauncher, préparer le dossier sans modifier les profils du launcher.
 
-L'option ExecutionPolicy Bypass s'applique uniquement au processus PowerShell lancé par ces commandes ; elle ne change pas la politique globale de Windows.
+Les profils incluent Sodium, EntityCulling, FerriteCore et ImmediatelyFast. Le profil léger ajoute Fresh Animations et AmbientSounds ; le profil shaders ajoute Iris et Complementary Reimagined. Les modules optionnels non compatibles ou dont les dépendances sont en conflit sont signalés et omis. Vérifier la liste dans la console.
 
-### Installer et jouer
+Dans le jeu : activer Fresh Animations via **Options > Packs de ressources**, et les shaders via **Options > Paramètres vidéo > Shaders** s'ils sont inclus. Commencer par une qualité faible.
 
-1. Dans un launcher compatible avec les modpacks Modrinth, importer le fichier `Aventure-a-deux-26.4.1-*.mrpack` créé dans Téléchargements (ou dans le dossier utilisateur si Téléchargements n'existe pas).
-2. Créer une instance Fabric distincte en 26.4.1. Sur Lunar Client, utiliser l'import de modpack s'il est proposé. Ne pas fusionner les fichiers avec un profil Lunar déjà préconfiguré, qui peut contenir Sodium ou d'autres optimisations.
-3. Lancer Minecraft. Activer Fresh Animations dans **Options > Packs de ressources**, s'il a été inclus.
-4. Pour le profil shaders, activer Complementary Reimagined via **Options > Paramètres vidéo > Shaders**. Commencer par un niveau faible et désactiver les shaders si les FPS deviennent instables.
-5. Se connecter au serveur avec son adresse habituelle, fournie séparément.
-
-Les ajouts optionnels sans release compatible ou avec dépendance conflictuelle sont omis et signalés dans la console. L'absence de Sodium bloque la création du modpack. Les versions sont résolues dynamiquement : une annonce de compatibilité 26.4.x n'est pas une garantie de fonctionnement conjoint. En cas de problème, tester d'abord le profil performance uniquement.
+Le script valide la syntaxe du générateur avant exécution, puis vérifie que le manifest contient une seule version de Fabric Loader et des chemins et empreintes de téléchargement valides. Il n'écrase pas les sauvegardes. La création automatique du profil SK dépend de la reconnaissance du format standard ; Lunar utilise son import natif. Le lancement sur les deux PC reste à vérifier.
 
 ## 2. Serveur Paper existant
 
