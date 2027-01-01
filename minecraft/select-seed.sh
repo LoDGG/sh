@@ -29,8 +29,12 @@ fi
 for p in "$level" "${level}_nether" "${level}_the_end"; do
   [[ ! -e "data/$p" ]] || die "Un monde cible existe deja ; aucune modification."
 done
-players=$(r list 2>/dev/null) || die "Serveur non disponible ; demarrer avec mc-admin start."
-grep -Eq 'There are 0 of a max of [0-9]+ players online' <<<"$players" || die "Le serveur doit etre vide avant le changement."
+# Bypass EssentialsX and any other plugin overriding the list command.
+players=$(r minecraft:list 2>/dev/null) || die "Serveur non disponible ; demarrer avec mc-admin start."
+if ! grep -Eiq 'There (are|is) 0 (of (a max(imum)? of )?[0-9]+ )?players? online|(^|[[:space:]])0/[0-9]+ players? online' <<<"$players"; then
+  printf 'Reponse du serveur : %s\n' "$players" >&2
+  die "Le serveur doit etre vide avant le changement, ou le nombre de joueurs n'a pas ete confirme."
+fi
 # Preserve the existing sleep rule when readable; otherwise use vanilla default.
 sleep_rule=$(r minecraft:gamerule minecraft:players_sleeping_percentage 2>/dev/null || true)
 sleep_value=$(sed -nE 's/.*(currently set to: |currently set to | is: | is )([0-9]+).*/\2/p' <<<"$sleep_rule" | head -n1)
