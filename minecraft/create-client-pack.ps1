@@ -7,19 +7,20 @@ $Headers = @{'User-Agent'='LoDGG-sh-minecraft/1.0 (github.com/LoDGG/sh)'}
 $Selected = @{}
 $Files = @{}
 function Get-Json([string]$Uri) {
-  Invoke-RestMethod -Uri $Uri -Headers $Headers -TimeoutSec 60
+  (Invoke-WebRequest -UseBasicParsing -Uri $Uri -Headers $Headers -TimeoutSec 60).Content | ConvertFrom-Json
 }
 function Find-Version([string]$Project,[string]$Loader) {
   foreach ($g in @($Game,'26.4')) {
     $qg = [uri]::EscapeDataString(('["'+$g+'"]'))
     $ql = [uri]::EscapeDataString(('["'+$Loader+'"]'))
-    $versions = @(Get-Json "$Api/project/$Project/version?loaders=$ql&game_versions=$qg")
+    $versions = @(Get-Json "$Api/project/$Project/version?loaders=$ql&game_versions=$qg") | ForEach-Object { $_ }
     $v = $versions | Where-Object { $_.version_type -eq 'release' } | Sort-Object date_published -Descending | Select-Object -First 1
     if ($v) { return $v }
   }
   throw "No compatible release for $Project / $Loader"
 }
 function Add-Version($V,[string]$Loader,[string]$Folder) {
+  if (@($V).Count -ne 1 -or @($V.id).Count -ne 1 -or @($V.project_id).Count -ne 1) { throw "Expected one version object" }
   $id = [string]$V.project_id
   if ($Selected.ContainsKey($id)) {
     if ($Selected[$id] -ne $V.id) { throw "Incompatible dependency versions for $id" }
@@ -108,7 +109,7 @@ $loader = @(Get-Json "https://meta.fabricmc.net/v2/versions/loader/$Game" | Wher
 if (-not $loader) { throw 'No stable Fabric loader found' }
 $flavour = if ($Shaders) { 'Shaders' } elseif ($PerformanceOnly) { 'Performance' } else { 'Leger' }
 $index = @{
-  formatVersion=1; game='minecraft'; versionId="$Game-$flavour-2"
+  formatVersion=1; game='minecraft'; versionId="$Game-$flavour-3"
   name="Minecraft Vanilla Plus - $flavour"; summary='Client Fabric, immersion et performances'
   files=@($Files.Values | Sort-Object path)
   dependencies=@{minecraft=$Game;'fabric-loader'=$loader.loader.version}
