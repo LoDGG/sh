@@ -13,7 +13,7 @@ $stage=Join-Path $root ([guid]::NewGuid().ToString())
 New-Item -ItemType Directory -Path $stage | Out-Null
 try {
   $generator=Join-Path $stage 'generator.ps1'
-  Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/LoDGG/sh/89dc5d8084656976ff32169859bf62877ed56159/minecraft/create-client-pack.ps1' -OutFile $generator
+  Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/LoDGG/sh/99a7994b035ad292eab7715ec3138d15e0342c10/minecraft/create-client-pack.ps1' -OutFile $generator
   & $generator -Shaders:$Shaders -PerformanceOnly:$PerformanceOnly
   Remove-Item -LiteralPath $generator
   Add-Type -AssemblyName System.IO.Compression.FileSystem
