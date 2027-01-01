@@ -1,4 +1,5 @@
-param([switch]$Shaders)
+param([switch]$Shaders, [switch]$PerformanceOnly)
+if ($Shaders -and $PerformanceOnly) { throw 'Choose either -Shaders or -PerformanceOnly.' }
 $ErrorActionPreference = 'Stop'
 $Game = '26.4.1'
 $Api = 'https://api.modrinth.com/v2'
@@ -75,28 +76,40 @@ function Optional-Group([string]$Name,[scriptblock]$Action) {
   }
 }
 # Separate new Fabric modpack, not a modification of an existing installation.
-Add-Project 'sodium' 'fabric' 'mods'
-Optional-Group 'Fresh Animations' {
-  Add-Project 'fabric-api' 'fabric' 'mods'
-  Add-Project 'entity-model-features' 'fabric' 'mods'
-  Add-Project 'entitytexturefeatures' 'fabric' 'mods'
-  Add-Project 'fresh-animations' 'minecraft' 'resourcepacks'
-}
-Optional-Group 'AmbientSounds' {
-  Add-Project 'ambientsounds' 'fabric' 'mods'
-}
+# Resolve Iris first so its explicitly pinned Sodium dependency takes precedence.
 if ($Shaders) {
   Optional-Group 'Complementary Reimagined' {
     Add-Project 'iris' 'fabric' 'mods'
     Add-Project 'complementary-reimagined' 'iris' 'shaderpacks'
   }
 }
+Add-Project 'sodium' 'fabric' 'mods'
+Optional-Group 'EntityCulling' {
+  Add-Project 'entityculling' 'fabric' 'mods'
+}
+Optional-Group 'FerriteCore' {
+  Add-Project 'ferrite-core' 'fabric' 'mods'
+}
+Optional-Group 'ImmediatelyFast' {
+  Add-Project 'immediatelyfast' 'fabric' 'mods'
+}
+if (-not $PerformanceOnly) {
+  Optional-Group 'Fresh Animations' {
+    Add-Project 'fabric-api' 'fabric' 'mods'
+    Add-Project 'entity-model-features' 'fabric' 'mods'
+    Add-Project 'entitytexturefeatures' 'fabric' 'mods'
+    Add-Project 'fresh-animations' 'minecraft' 'resourcepacks'
+  }
+  Optional-Group 'AmbientSounds' {
+    Add-Project 'ambientsounds' 'fabric' 'mods'
+  }
+}
 $loader = @(Get-Json "https://meta.fabricmc.net/v2/versions/loader/$Game" | Where-Object { $_.loader.stable }) | Select-Object -First 1
 if (-not $loader) { throw 'No stable Fabric loader found' }
-$flavour = if ($Shaders) { 'Shaders' } else { 'Leger' }
+$flavour = if ($Shaders) { 'Shaders' } elseif ($PerformanceOnly) { 'Performance' } else { 'Leger' }
 $index = @{
-  formatVersion=1; game='minecraft'; versionId="$Game-$flavour-1"
-  name="Une nouvelle aventure a 2 - $flavour"; summary='Client Fabric, immersion et performances'
+  formatVersion=1; game='minecraft'; versionId="$Game-$flavour-2"
+  name="Minecraft Vanilla Plus - $flavour"; summary='Client Fabric, immersion et performances'
   files=@($Files.Values | Sort-Object path)
   dependencies=@{minecraft=$Game;'fabric-loader'=$loader.loader.version}
 }
@@ -117,6 +130,7 @@ try {
   } finally { $zip.Dispose() }
   Move-Item -LiteralPath $packed -Destination $target -Force
   Write-Host "Modpack ready: $target"
-  Write-Host 'Import in a launcher supporting .mrpack, then enable Fresh Animations in Resource Packs when included.'
+  Write-Host 'Import as a separate Fabric instance in a launcher supporting .mrpack. Do not merge with a bundled Lunar mod set.'
+  Write-Host 'Enable Fresh Animations in Resource Packs when included.'
   if ($Shaders) { Write-Host 'Shaders are optional; enable them in Video Settings only if FPS remain good.' }
 } finally { Remove-Item -LiteralPath $tmp -Recurse -Force }
