@@ -8,7 +8,7 @@ Guide générique pour **Minecraft Java 26.4.1**, avec un serveur Paper existant
 Dans PowerShell :
 
 ```powershell
-iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/17f8b39032ed58abe64c854a280f65989d328fa3/minecraft/install-client-direct.ps1 -OutFile "$env:TEMP\mc-direct.ps1" -ErrorAction Stop
+iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/6d1aa7086aa121aded293cd43fae8f25c6fa2321/minecraft/install-client-direct.ps1 -OutFile "$env:TEMP\mc-direct.ps1" -ErrorAction Stop
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\mc-direct.ps1"
 ```
 
@@ -25,7 +25,7 @@ Sodium, EntityCulling, FerriteCore et ImmediatelyFast, plus AmbientSounds et Fre
 Ouvrir PowerShell et copier-coller :
 
 ```powershell
-iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/89dc5d8084656976ff32169859bf62877ed56159/minecraft/create-client-pack.ps1 -OutFile "$env:TEMP\mc-client.ps1" -ErrorAction Stop
+iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/99a7994b035ad292eab7715ec3138d15e0342c10/minecraft/create-client-pack.ps1 -OutFile "$env:TEMP\mc-client.ps1" -ErrorAction Stop
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\mc-client.ps1"
 ```
 
@@ -34,7 +34,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\mc-client.ps1"
 Même profil, avec Iris et Complementary Reimagined si leurs dépendances sont compatibles.
 
 ```powershell
-iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/89dc5d8084656976ff32169859bf62877ed56159/minecraft/create-client-pack.ps1 -OutFile "$env:TEMP\mc-client.ps1" -ErrorAction Stop
+iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/99a7994b035ad292eab7715ec3138d15e0342c10/minecraft/create-client-pack.ps1 -OutFile "$env:TEMP\mc-client.ps1" -ErrorAction Stop
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\mc-client.ps1" -Shaders
 ```
 
@@ -43,7 +43,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\mc-client.ps1" -S
 Uniquement les optimisations de rendu et de mémoire, sans les ajouts esthétiques ou audio.
 
 ```powershell
-iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/89dc5d8084656976ff32169859bf62877ed56159/minecraft/create-client-pack.ps1 -OutFile "$env:TEMP\mc-client.ps1" -ErrorAction Stop
+iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/99a7994b035ad292eab7715ec3138d15e0342c10/minecraft/create-client-pack.ps1 -OutFile "$env:TEMP\mc-client.ps1" -ErrorAction Stop
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\mc-client.ps1" -PerformanceOnly
 ```
 
