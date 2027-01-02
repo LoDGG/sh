@@ -4,35 +4,24 @@ $ErrorActionPreference='Stop'
 $root=Join-Path $env:APPDATA 'MinecraftVanillaPlus'
 if ($GameDir) {$dirs=@(Get-Item -LiteralPath $GameDir)} else {$dirs=@(Get-ChildItem -LiteralPath $root -Directory | Where-Object {$_.Name -like '26.4.1-*' -and (Test-Path (Join-Path $_.FullName 'mods'))})}
 if (!$dirs.Count) {throw 'No existing instance found. Specify -GameDir.'}
-$headers=@{'User-Agent'='VanillaPlusNavigation/1.0'}
-$filter='?loaders=%5B%22fabric%22%5D&game_versions=%5B%2226.4.1%22%5D'
-$seen=@{}
-if (Get-Process -Name 'java','javaw' -ErrorAction SilentlyContinue) {throw 'Close Minecraft and launchers first.'}
-$files=@{}
-function Resolve-Mod([string]$Project,[string]$Version='') {
- if ($seen.ContainsKey($Project)) {if ($Version -and $seen[$Project] -ne $Version) {throw "Conflicting dependency: $Project"}; return}
- if ($Version) {$v=Invoke-RestMethod -Headers $headers -Uri "https://api.modrinth.com/v2/version/$Version"} else {
- $rows=Invoke-RestMethod -Headers $headers -Uri "https://api.modrinth.com/v2/project/$Project/version$filter"
- $v=$rows | Where-Object {$_.version_type -eq 'release'} | Select-Object -First 1
- }
- if (!$v -or $v.game_versions -notcontains '26.4.1' -or $v.loaders -notcontains 'fabric') {throw "No compatible release: $Project"}
- $seen[$Project]=$v.id
- $seen[$v.project_id]=$v.id
- foreach ($d in $v.dependencies) {if ($d.dependency_type -eq 'required') {if (!$d.project_id) {throw 'Unresolved dependency'}; Resolve-Mod $d.project_id $d.version_id}}
- $f=$v.files | Where-Object {$_.primary} | Select-Object -First 1
- if (!$f) {$f=$v.files | Select-Object -First 1}
- if ($f.filename -notmatch '^[^/\\:]+[.]jar$' -or ([uri]$f.url).Host -ne 'cdn.modrinth.com' -or $f.hashes.sha512 -notmatch '^[a-f0-9]{128}$') {throw 'Invalid download'}
- $files[$v.project_id]=$f
+# Exact artifacts checked against the Modrinth API and Fabric metadata.
+# No runtime dependency selection and no Forge/NeoForge downloads.
+if (Get-Process -Name 'java','javaw' -ErrorAction SilentlyContinue) {throw 'Close Minecraft and Java-based launchers first.'}
+foreach ($dir in $dirs) {
+ if (-not (Test-Path -LiteralPath (Join-Path $dir.FullName 'mods') -PathType Container)) {throw "Missing mods directory: $($dir.FullName)"}
 }
-Resolve-Mod 'zoomify'
-Resolve-Mod 'xaeros-minimap'
+$files=@{
+ 'fabric-api' = [pscustomobject]@{filename='fabric-api-0.170.1+26.4.1.jar';url='https://cdn.modrinth.com/data/P7dR8mSH/versions/PBs6hru1/fabric-api-0.170.1%2B26.4.1.jar';hashes=@{sha512='376b56e67cd1fba6d07580b5fe905e7a8ae9b624aa19ea5014cee05e077c72153f50a03b6c23dc8f3f28069c86418260149201a787eb21a7aed4c07852d0f5f4'}}
+ 'logical_zoom' = [pscustomobject]@{filename='logical_zoom-0.0.38.jar';url='https://cdn.modrinth.com/data/8bOImuGU/versions/nx7m9CXg/logical_zoom-0.0.38.jar';hashes=@{sha512='8203c2cae3305eb625d1efa3120ebd06b46e96aa88d283ce215c49676524417ac8fe22a615373878e58b5d2778228cb00fc8eae3980a0b5e5572a1b2e7ebab12'}}
+ 'xaerominimap' = [pscustomobject]@{filename='xaerominimap-fabric-26.4.1-26.6.8.jar';url='https://cdn.modrinth.com/data/1bokaNcj/versions/FIBAGeKL/xaerominimap-fabric-26.4.1-26.6.8.jar';hashes=@{sha512='d61f846575868bae883afd2b16d12843b18e6c345381558a3263448c48c7a8897b3195db582728cbee011e28400d6a2811dd80a588fa689e2d617e9fe777290a'}}
+}
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $stage=Join-Path $env:TEMP ([guid]::NewGuid().ToString())
 New-Item -ItemType Directory $stage | Out-Null
 try {
  foreach ($f in $files.Values) {
  $p=Join-Path $stage $f.filename
- Invoke-WebRequest -UseBasicParsing -Uri $f.url -OutFile $p
+ Invoke-WebRequest -UseBasicParsing -Uri $f.url -OutFile $p -TimeoutSec 120
  if ((Get-FileHash $p -Algorithm SHA512).Hash -ne $f.hashes.sha512) {throw 'Hash mismatch'}
  }
  function Get-ModId($path) {
@@ -45,10 +34,12 @@ try {
  foreach ($dir in $dirs) {
  $mods=Join-Path $dir.FullName 'mods'
  $existing=@(Get-ChildItem $mods -Filter '*.jar' | ForEach-Object { [pscustomobject]@{File=$_;Id=(Get-ModId $_.FullName)}})
- foreach ($f in $files.Values) {
+ foreach ($idExpected in $files.Keys) {
+ $f=$files[$idExpected]
  $p=Join-Path $stage $f.filename
  $id=Get-ModId $p
- if (!$id) {throw "Missing Fabric metadata: $p"}
+ if ($id -ne $idExpected) {throw "Unexpected Fabric metadata: $p"}
+ if ($id -eq 'logical_zoom' -and $existing.Id -contains 'zoomify') {Write-Host 'Keeping installed Zoomify'; continue}
  if ($existing.Id -contains $id) {Write-Host "Keeping existing $id (compatibility not guaranteed)"; continue}
  if (Test-Path (Join-Path $mods $f.filename)) {throw 'Filename collision'}
  $undo.Add((Join-Path $mods $f.filename))
@@ -66,4 +57,4 @@ try {
  }
  } catch {foreach ($p in $undo) {if (Test-Path -LiteralPath $p) {Remove-Item -LiteralPath $p -Force}}; foreach ($p in $backups.Keys) {Copy-Item -LiteralPath $backups[$p] -Destination $p -Force}; throw}
 } finally {Remove-Item -LiteralPath $stage -Recurse -Force}
-Write-Host 'Zoom: C. Waypoints: B / U. Settings: Y. Verify radar is disabled in settings.'
+Write-Host 'Zoom: C. Waypoints: B / U. Settings: Y. Check that the minimap and entity radar are disabled, and deathpoints and in-game waypoints enabled.'
