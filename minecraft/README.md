@@ -77,3 +77,14 @@ Un serveur stable vise environ 20 TPS. Si les FPS sont faibles alors que les TPS
 ### Limites
 
 Les scripts sont destinés à cette version de Minecraft. La résolution des fichiers se fait à l'exécution ; la compatibilité effective dépend des releases disponibles et du launcher. Aucun profil ne doit être fusionné avec des mods déjà présents sans vérifier les doublons.
+
+
+## Optional navigation add-on (Windows / SKlauncher)
+
+Close the game first. Run in PowerShell to add Zoomify and Xaero's Minimap to existing 26.4.1 instances. No server changes.
+
+```powershell
+iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/13dbac7adbd68bd0ebd13f20ff0f1d9c86fcd84d/minecraft/add-navigation.ps1 -OutFile "$env:TEMP\mc-navigation.ps1" -ErrorAction Stop; powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\mc-navigation.ps1"
+```
+
+C: zoom; B: create waypoint; U: waypoint list; Y: settings. Death markers are automatic. Minimap is intended to appear only with a compass; verify radar is disabled in Y settings. Existing mod versions are preserved. Exact compatible releases are required; installer stops if unavailable. Windows runtime and configuration behavior not yet tested.
