@@ -79,12 +79,16 @@ Un serveur stable vise environ 20 TPS. Si les FPS sont faibles alors que les TPS
 Les scripts sont destinés à cette version de Minecraft. La résolution des fichiers se fait à l'exécution ; la compatibilité effective dépend des releases disponibles et du launcher. Aucun profil ne doit être fusionné avec des mods déjà présents sans vérifier les doublons.
 
 
-## Optional navigation add-on (Windows / SKlauncher)
+## 3. Navigation (Windows / SKlauncher)
 
-Close the game first. Run in PowerShell to add Zoomify and Xaero's Minimap to existing 26.4.1 instances. No server changes.
+Fermer Minecraft et SKlauncher. Exécuter dans PowerShell sur chaque PC, sans réinstaller le jeu :
 
 ```powershell
-iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/c65fc70e14319f6ba4a596cd85d389fe86300c39/minecraft/add-navigation.ps1 -OutFile "$env:TEMP\mc-navigation.ps1" -ErrorAction Stop; powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\mc-navigation.ps1"
+iwr -UseBasicParsing https://raw.githubusercontent.com/LoDGG/sh/3299ce9bb821e5590d29fb099cd09f8616d61f17/minecraft/add-navigation.ps1 -OutFile "$env:TEMP\mc-navigation.ps1" -ErrorAction Stop; powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\mc-navigation.ps1"
 ```
 
-C: zoom; B: create waypoint; U: waypoint list; Y: settings. Death markers are automatic. Legacy configuration disables minimap and radar; newer Xaero configuration layouts may require manual settings. Close Minecraft and Java-based launchers first. Installation errors trigger rollback of added files and modified configuration. Existing mod versions are preserved. Exact compatible releases are required; installer stops if unavailable. Windows runtime and configuration behavior not yet tested.
+- **C** : zoom (Logical Zoom).
+- **B** : nouveau waypoint ; **U** : liste des waypoints ; **Y** : paramètres de Xaero.
+- Point de mort automatique. Vérifier dans les paramètres de Xaero que la minimap et le radar sont désactivés et les waypoints en jeu activés ; le script écrit les paramètres du format historique, qui peuvent être ignorés par les versions récentes.
+
+Le correctif utilise les fichiers Fabric 26.4.1 vérifiés : Logical Zoom 0.0.38, Xaero’s Minimap 26.6.8 (XaeroLib inclus), Fabric API 0.170.1. Les URL et empreintes SHA-512 sont figées, sans résolution de dépendances Forge. Les mods déjà présents avec le même identifiant sont conservés ; la compatibilité de ces versions existantes n'est pas garantie. Aucune modification du VPS ni des sauvegardes. Les JAR et leurs métadonnées ont été contrôlés ; le lancement Windows reste à vérifier.
